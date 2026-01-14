@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Ski Slope List</title>
+    <style>
+        .item { display: table-row; }
+    </style>
+</head>
+<body>
+
+<div>
+    <form id="filter-form" th:action="@{/ski-slopes}" method="get">
+        <label for="name">Slope Name</label>
+        <input id="name" type="text" name="name" th:value="${name}"/>
+
+        <label for="length">Slope Length</label>
+        <input id="length" type="number" name="length" th:value="${length}"/>
+
+        <label for="difficulty">Slope Difficulty</label>
+        <select id="difficulty" name="difficulty">
+            <option value="">All</option>
+            <option th:each="d : ${difficulties}" th:value="${d}" th:text="${d}"
+                    th:selected="${d == difficulty}"></option>
+        </select>
+
+        <label for="skiResort">Ski Resort</label>
+        <select id="skiResort" name="skiResort">
+            <option value="">All</option>
+            <option th:each="r : ${resorts}" th:value="${r.id}" th:text="${r.name}"
+                    th:selected="${r.id == skiResort}"></option>
+        </select>
+
+        <button id="filter" type="submit">Filter</button>
+    </form>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/ski-slopes/add}" class="add-item">Add new ski slope</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Length</th>
+            <th>Difficulty</th>
+            <th>Resort</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="slope : ${slopesPage.content}" class="item">
+            <td th:text="${slope.name}"></td>
+            <td th:text="${slope.length}"></td>
+            <td th:text="${slope.difficulty}"></td>
+            <td th:text="${slope.skiResort != null ? slope.skiResort.name : ''}"></td>
+
+<!--            <td th:text="${slope.getName()}">[slope.name]</td>-->
+<!--            <td th:text="${slope.getLength()}">[slope.length]</td>-->
+<!--            <td th:text="${slope.getDifficulty()}">[slope.difficulty]</td>-->
+<!--            <td th:text="${slope.getSkiResort()}">[slope.skiResort]</td>-->
+
+            <td th:text="${slope.closed ? 'CLOSED' : 'OPEN'}"></td>
+
+            <td>
+                <div sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{/ski-slopes/edit/{id}(id=${slope.id})}" class="edit-item">Edit</a>
+
+                    <form th:action="@{/ski-slopes/delete/{id}(id=${slope.id})}" method="POST" style="display:inline;">
+                        <button type="submit" class="delete-item">Delete</button>
+                    </form>
+
+                    <form th:if="${!slope.isClosed}" th:action="@{/ski-slopes/close/{id}(id=${slope.id})}" method="POST" style="display:inline;">
+                        <button type="submit" class="close-item">Close</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <div th:if="${slopesPage.totalPages > 1}">
+        <a th:if="${slopesPage.hasPrevious()}"
+           th:href="@{/ski-slopes(pageNum=${slopesPage.number}, pageSize=${slopesPage.size}, name=${name}, length=${length}, difficulty=${difficulty}, skiResort=${skiResort})}">Prev</a>
+
+        <span th:text="'Page ' + (${slopesPage.number + 1}) + ' of ' + ${slopesPage.totalPages}"></span>
+
+        <a th:if="${slopesPage.hasNext()}"
+           th:href="@{/ski-slopes(pageNum=${slopesPage.number + 2}, pageSize=${slopesPage.size}, name=${name}, length=${length}, difficulty=${difficulty}, skiResort=${skiResort})}">Next</a>
+    </div>
+</div>
+
+<div id="nav">
+    <a th:href="@{/}">Home</a> |
+    <span sec:authorize="isAnonymous()"><a th:href="@{/login}">Login</a></span>
+    <span sec:authorize="isAuthenticated()"><a th:href="@{/logout}">Logout</a></span>
+</div>
+
+</body>
+</html>
+
+
