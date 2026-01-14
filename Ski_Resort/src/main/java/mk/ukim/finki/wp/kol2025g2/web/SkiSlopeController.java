@@ -1,22 +1,22 @@
 package mk.ukim.finki.wp.kol2025g2.web;
 
-import mk.ukim.finki.wp.kol2025g2.model.SkiResort;
+import lombok.AllArgsConstructor;
 import mk.ukim.finki.wp.kol2025g2.model.SkiSlope;
 import mk.ukim.finki.wp.kol2025g2.model.SlopeDifficulty;
 import mk.ukim.finki.wp.kol2025g2.service.SkiResortService;
 import mk.ukim.finki.wp.kol2025g2.service.SkiSlopeService;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @Controller
-@RequestMapping("/ski-slopes")
+@RequestMapping({"/", "/ski-slopes"})
+@AllArgsConstructor
 public class SkiSlopeController {
 
-        /**
+    /**
      * This method should use the "list.html" template to display all ski slopes.
      * The method should be mapped on paths '/' and '/ski-slopes'.
      * The arguments that this method takes are optional and can be 'null'.
@@ -36,20 +36,15 @@ public class SkiSlopeController {
     private final SkiSlopeService skiSlopeService;
     private final SkiResortService skiResortService;
 
-    public SkiSlopeController(SkiSlopeService skiSlopeService, SkiResortService skiResortService) {
-        this.skiSlopeService = skiSlopeService;
-        this.skiResortService = skiResortService;
-    }
-    @GetMapping({"", "/"})
+    @GetMapping()
     public String listAll(@RequestParam(required = false) String name,
                           @RequestParam(required = false) Integer length,
                           @RequestParam(required = false) SlopeDifficulty difficulty,
                           @RequestParam(required = false) Long skiResort,
-                          @RequestParam(defaultValue = "1") Integer pageNum, // МОРА ДА Е 1
-                          @RequestParam(defaultValue = "20") Integer pageSize, // ТЕСТОТ БАРА 20
+                          @RequestParam(defaultValue = "1") Integer pageNum,
+                          @RequestParam(defaultValue = "20") Integer pageSize,
                           Model model) {
 
-        // Тестот праќа 1 за прва страна, Spring бара 0.
         int pageIndex = (pageNum != null && pageNum > 0) ? pageNum - 1 : 0;
 
         Page<SkiSlope> page = skiSlopeService.findPage(name, length, difficulty, skiResort, pageIndex, pageSize);
@@ -58,7 +53,6 @@ public class SkiSlopeController {
         model.addAttribute("resorts", skiResortService.listAll());
         model.addAttribute("difficulties", SlopeDifficulty.values());
 
-        // Врати ги овие за филтерот да остане пополнет (Selenium го проверува ова)
         model.addAttribute("name", name);
         model.addAttribute("length", length);
         model.addAttribute("difficulty", difficulty);
@@ -104,7 +98,7 @@ public class SkiSlopeController {
      *
      * @return The view "list.html".
      */
-    @PostMapping("")
+    @PostMapping()
     public String create(@RequestParam String name,
                          @RequestParam Integer length,
                          @RequestParam SlopeDifficulty difficulty,
@@ -155,8 +149,9 @@ public class SkiSlopeController {
      * @return The view "list.html".
      */
 
-    @PostMapping("/close/{id}")
-    public String close(@PathVariable Long id) {
+
+    @PostMapping("close/{id}")
+    public String close (@PathVariable Long id){
         skiSlopeService.close(id);
         return "redirect:/ski-slopes";
     }
